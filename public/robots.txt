@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://joule-ai.vercel.app/sitemap.xml

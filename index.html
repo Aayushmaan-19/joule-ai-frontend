@@ -9,7 +9,10 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Joule AI</title>
+    <title>Joule AI – Free AI Chat, Voice & Image Generation</title>
+
+    <link rel="canonical" href="https://joule-ai.vercel.app/" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
     <link rel="icon" type="image/png" href="Assets/logo/favicon.png" />
 
@@ -20,7 +23,7 @@
 
     <meta
       name="description"
-      content="Joule AI is an advanced AI platform offering intelligent tools, chat assistance, productivity features, and AI-powered solutions."
+      content="Joule AI is a free AI chat assistant with voice input, image generation, private chats and a personal gallery."
     />
 
     <meta
@@ -33,10 +36,10 @@
     <!-- Open Graph / social previews -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Joule AI" />
-    <meta property="og:title" content="Joule AI" />
+    <meta property="og:title" content="Joule AI – Free AI Chat, Voice & Image Generation" />
     <meta
       property="og:description"
-      content="Joule AI is an advanced AI platform offering intelligent tools, chat assistance, productivity features, and AI-powered solutions."
+      content="Joule AI is a free AI chat assistant with voice input, image generation, private chats and a personal gallery."
     />
     <meta property="og:url" content="https://joule-ai.vercel.app/" />
     <meta property="og:image" content="https://joule-ai.vercel.app/Assets/logo/og-image.jpg" />
@@ -44,10 +47,10 @@
     <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Joule AI" />
+    <meta name="twitter:title" content="Joule AI – Free AI Chat, Voice & Image Generation" />
     <meta
       name="twitter:description"
-      content="Joule AI is an advanced AI platform offering intelligent tools, chat assistance, productivity features, and AI-powered solutions."
+      content="Joule AI is a free AI chat assistant with voice input, image generation, private chats and a personal gallery."
     />
     <meta name="twitter:image" content="https://joule-ai.vercel.app/Assets/logo/og-image.jpg" />
 
@@ -80,9 +83,52 @@
       content="nQcfpyCJHSj4HTOt65jLCxHhZ356HddPQqUf6c6xeZI"
     />
 
+    <!-- Structured data: WebSite tells Google the site name; Organization supplies the logo -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://joule-ai.vercel.app/#website",
+            "url": "https://joule-ai.vercel.app/",
+            "name": "Joule AI",
+            "alternateName": ["Joule"],
+            "description": "Joule AI is a free AI chat assistant with voice input, image generation, private chats and a personal gallery.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://joule-ai.vercel.app/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://joule-ai.vercel.app/#organization",
+            "name": "Joule AI",
+            "url": "https://joule-ai.vercel.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://joule-ai.vercel.app/Assets/logo/icon-512.png",
+              "width": 512,
+              "height": 512
+            }
+          }
+        ]
+      }
+    </script>
+
   </head>
 
   <body class="v2">
+    <noscript>
+      <main>
+        <h1>Joule AI – a free AI chat assistant</h1>
+        <p>Joule is an AI chat app with voice input, image generation, private chats, a personal gallery and direct messages. Turn on JavaScript to start chatting.</p>
+        <nav>
+          <a href="/about.html">About</a> ·
+          <a href="/privacy-policy.html">Privacy Policy</a> ·
+          <a href="/terms.html">Terms of Service</a> ·
+          <a href="/contact.html">Contact</a>
+        </nav>
+      </main>
+    </noscript>
     <!-- LOADING SCREEN: aurora condensation -->
     <div id="loadingScreen" class="loading-screen">
       <canvas id="loadingCanvas" class="loading-canvas"></canvas>
