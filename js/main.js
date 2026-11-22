@@ -121,26 +121,6 @@ function setupMusicEvents() {
 }
 
 /* =========================
-   ADMIN TOOLS
-   Loaded only for the sessions that need them: an admin's own session,
-   or an "open as user" session (which needs its way back). Everyone else
-   never downloads, builds or renders any of it. The backend re-checks
-   every admin endpoint, so this is about not shipping the tooling to
-   people who can never use it — not about security.
-========================= */
-
-function setupAdminTools() {
-  window.addEventListener("joule:session", ({ detail }) => {
-    if (detail?.isAdmin) {
-      import("./admin/adminPanel.js").then(m => m.sync(detail));
-    }
-    if (detail?.impersonatedBy) {
-      import("./admin/impersonation.js").then(m => m.sync(detail));
-    }
-  });
-}
-
-/* =========================
    SIDEBAR AUTO-RENAME LISTENER
    chatHistory.js dispatches this event after auto-naming completes
 ========================= */
@@ -159,8 +139,6 @@ function initializeApp() {
   loadSettings();
 
   initializeTheme();
-
-  setupAdminTools();
 
   initializeAuthState();
 
