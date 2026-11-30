@@ -2,7 +2,7 @@ import { escHtml } from "../utils/helpers.js";
 import { subscribeIncomingRequests } from "./followState.js";
 import { acceptFollowRequest, declineFollowRequest } from "./socialApi.js";
 
-const DEFAULT_AVATAR = "Assets/Avatars/avatar1.png";
+import { letterAvatar } from "../utils/avatar.js";
 
 const list = document.getElementById("requestsList");
 const emptyEl = document.getElementById("requestsEmpty");
@@ -55,7 +55,7 @@ function render(requests) {
 function rowHtml(req, isNew) {
   return `
     <div class="request-row ${isNew ? "request-row-new" : ""}" data-uid="${escHtml(req.requester)}">
-      <img class="request-avatar" src="${escHtml(req.requesterAvatar || DEFAULT_AVATAR)}" alt="" />
+      <img class="request-avatar" src="${escHtml(req.requesterAvatar || letterAvatar(req.requesterName))}" alt="" />
       <div class="request-body">
         <div class="request-name">${escHtml(req.requesterName || "Joule User")}</div>
         <div class="request-sub">wants to follow you</div>

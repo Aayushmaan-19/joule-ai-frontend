@@ -1,16 +1,7 @@
-import { input, sendBtn } from "../utils/dom.js";
-import { addMessage } from "./renderMessage.js";
+import { sendBtn } from "../utils/dom.js";
 import { getGeneratedImage } from "../api/imageService.js";
 import { smoothScrollToBottom } from "./scrollManager.js";
 import { addMessage as storeMessage } from "../config/actions.js";
-import {
-  saveCurrentSession,
-  autoNameSession
-} from "./chatHistory.js";
-import { render as renderSidebar } from "../ui/sidebar.js";
-import state from "../config/state.js";
-import { auth } from "../auth/firebase.js";
-import { openModal, openVerificationFlow } from "../ui/modalManager.js";
 import { mountImageStage } from "./imageGenStage.js";
 
 const DOWNLOAD_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>`;
@@ -29,30 +20,17 @@ function extensionForDataUrl(dataUrl) {
   }
 }
 
-export async function sendImage() {
-  const prompt = input.value.trim();
-
-  if (!prompt || sendBtn.disabled) return;
-
-  const user = auth.currentUser;
-
-  if (!user) {
-    openModal();
-    return;
-  }
-
-  if (!user.emailVerified) {
-    openVerificationFlow(user.email);
-    return;
-  }
-
-  addMessage(prompt, "user");
-  storeMessage({ role: "user", content: prompt });
-
-  input.value = "";
+/**
+ * Generates the image the AI asked for (its generate_image tool call) and shows it in
+ * `botBubble`. Sign-in and verification are not checked here: the chat backend only offers
+ * the tool to verified users, and /api/image/generate enforces it again.
+ *
+ * @param {HTMLElement} botBubble - an empty bot message bubble to fill
+ * @param {string} prompt - the image description the model wrote
+ */
+export async function generateImageInto(botBubble, prompt) {
   sendBtn.disabled = true;
 
-  const botBubble = addMessage("", "bot");
   const stage = mountImageStage(botBubble, prompt);
 
   try {
@@ -70,18 +48,6 @@ export async function sendImage() {
     smoothScrollToBottom();
 
     storeMessage({ role: "bot", content: imageHtml });
-
-    const session = saveCurrentSession();
-    renderSidebar();
-
-    const sessionId = session?.id || state.chat.currentConversationId;
-    const isFirstExchange = state.chat.messages.length === 2;
-
-    if (isFirstExchange && sessionId) {
-      autoNameSession(sessionId, prompt).then(() => {
-        renderSidebar();
-      });
-    }
 
     if (typeof data.remaining === "number") {
       const hint = document.createElement("div");

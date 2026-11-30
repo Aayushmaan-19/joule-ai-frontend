@@ -3,7 +3,7 @@ import { escHtml } from "../utils/helpers.js";
 import { subscribeConversations } from "./conversationsService.js";
 import { openThread, getOpenThreadUid } from "./threadView.js";
 
-const DEFAULT_AVATAR = "Assets/Avatars/avatar1.png";
+import { letterAvatar } from "../utils/avatar.js";
 const TYPING_FRESH_MS = 4000; // matches how long the thread itself treats a typing ping as live
 
 const TICK_SVG =
@@ -131,7 +131,7 @@ function rowHtml(convo, isNew, myUid) {
 
   return `
     <div class="conversation-row ${isNew ? "conversation-row-new" : ""} ${unread ? "conversation-row-unread" : ""}" data-id="${escHtml(convo.id)}" data-uid="${escHtml(convo.otherUid)}" role="button" tabindex="0">
-      <img class="conversation-avatar" src="${escHtml(convo.otherAvatar || DEFAULT_AVATAR)}" alt="" />
+      <img class="conversation-avatar" src="${escHtml(convo.otherAvatar || letterAvatar(convo.otherName))}" alt="" />
       <div class="conversation-body">
         <div class="conversation-name">${escHtml(convo.otherName)}</div>
         <div class="conversation-preview">${previewHtml(convo, myUid)}</div>

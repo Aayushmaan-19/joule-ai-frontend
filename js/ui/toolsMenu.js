@@ -1,6 +1,4 @@
-import { toolsBtn, toolsMenu, imageGenToggle } from "../utils/dom.js";
-import { setImageGenerationEnabled } from "../config/actions.js";
-import { isImageGenerationEnabled } from "../config/selectors.js";
+import { toolsBtn, toolsMenu } from "../utils/dom.js";
 
 function isMenuOpen() {
   return !toolsMenu.classList.contains("hidden");
@@ -18,22 +16,9 @@ function closeMenu() {
   toolsBtn.setAttribute("aria-expanded", "false");
 }
 
-function syncToggleUI() {
-  const enabled = isImageGenerationEnabled();
-
-  imageGenToggle.classList.toggle("active", enabled);
-  imageGenToggle.setAttribute("aria-checked", String(enabled));
-  toolsBtn.classList.toggle("has-active-tool", enabled);
-}
-
 toolsBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   isMenuOpen() ? closeMenu() : openMenu();
-});
-
-imageGenToggle.addEventListener("click", () => {
-  setImageGenerationEnabled(!isImageGenerationEnabled());
-  syncToggleUI();
 });
 
 document.addEventListener("click", (e) => {
@@ -47,5 +32,3 @@ document.addEventListener("keydown", (e) => {
     closeMenu();
   }
 });
-
-syncToggleUI();

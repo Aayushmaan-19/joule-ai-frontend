@@ -37,8 +37,6 @@ export const toolsBtn =
 export const toolsMenu =
   document.getElementById("toolsMenu");
 
-export const imageGenToggle =
-  document.getElementById("imageGenToggle");
 
 export const musicBtn =
   document.getElementById("musicBtn");

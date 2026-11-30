@@ -16,7 +16,7 @@ import { getOptimistic, setOptimistic, clearAllOptimistic, onOptimisticChange } 
 import { openThread } from "./threadView.js";
 import { navigate } from "../ui/router.js";
 
-const DEFAULT_AVATAR = "Assets/Avatars/avatar1.png";
+import { letterAvatar } from "../utils/avatar.js";
 
 const content = document.getElementById("profileViewContent");
 
@@ -108,7 +108,7 @@ function render(uid) {
 
   content.innerHTML = `
     <div class="profile-view-header">
-      <img class="profile-view-avatar" src="${escHtml(data.avatar || DEFAULT_AVATAR)}" alt="" />
+      <img class="profile-view-avatar" src="${escHtml(data.avatar || letterAvatar(data.displayName))}" alt="" />
       <div class="profile-view-name">${escHtml(data.displayName || "Joule User")}</div>
 
       <div class="profile-view-counts">

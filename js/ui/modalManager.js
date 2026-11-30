@@ -569,12 +569,14 @@ function startResendCooldown(seconds) {
 ========================= */
 
 const googleBtn = modalOverlay.querySelector(".google-btn");
+const googleLabel = googleBtn.querySelector(".google-label");
 
 googleBtn.addEventListener("click", async () => {
   hideAuthError();
 
   googleBtn.disabled = true;
-  googleBtn.textContent = "Signing in...";
+  googleBtn.classList.add("is-loading");
+  googleLabel.textContent = "Signing in...";
 
   try {
     const result = await signInWithGoogle();
@@ -592,7 +594,8 @@ googleBtn.addEventListener("click", async () => {
     }
   } finally {
     googleBtn.disabled = false;
-    googleBtn.textContent = "Continue with Google";
+    googleBtn.classList.remove("is-loading");
+    googleLabel.textContent = "Continue with Google";
   }
 });
 

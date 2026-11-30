@@ -16,10 +16,8 @@ import {
 ========================= */
 
 import { sendMessage } from "./chat/sendMessage.js";
-import { sendImage } from "./chat/sendImage.js";
 import { clearChat } from "./chat/clearChat.js";
 import { render as renderSidebar } from "./ui/sidebar.js";
-import { isImageGenerationEnabled } from "./config/selectors.js";
 
 /* =========================
    VOICE
@@ -76,30 +74,16 @@ function setupChatEvents() {
   input.addEventListener("keydown", async (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      await dispatchSend();
+      await sendMessage();
     }
   });
 
-  sendBtn.addEventListener("click", dispatchSend);
+  sendBtn.addEventListener("click", sendMessage);
 
   clearBtn.addEventListener("click", () => {
     clearChat();
     renderSidebar();
   });
-}
-
-/* =========================
-   SEND DISPATCH
-   Image Generation is a persistent mode toggled from the + menu —
-   while it's on, Send/Enter route to image generation instead of chat.
-========================= */
-
-async function dispatchSend() {
-  if (isImageGenerationEnabled()) {
-    await sendImage();
-  } else {
-    await sendMessage();
-  }
 }
 
 /* =========================

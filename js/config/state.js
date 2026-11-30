@@ -24,12 +24,6 @@ const state = {
 
   },
 
-  tools: {
-
-    imageGenerationEnabled: false
-
-  },
-
   backend: {
 
     isAwake: false

@@ -15,7 +15,7 @@ import {
 } from "./socialApi.js";
 import { navigate } from "../ui/router.js";
 
-const DEFAULT_AVATAR = "Assets/Avatars/avatar1.png";
+import { letterAvatar } from "../utils/avatar.js";
 const QUICK_REACTIONS = ["❤️", "😂", "😮", "😢", "👍", "🔥"];
 const TYPING_STALE_MS = 4000;
 const TYPING_PING_INTERVAL_MS = 3000;
@@ -69,7 +69,7 @@ const BACK_SVG =
 function headerHtml(avatar, name) {
   return `
     <button class="thread-back-btn" type="button" aria-label="Back">${BACK_SVG}</button>
-    <img class="thread-avatar" src="${escHtml(avatar || DEFAULT_AVATAR)}" alt="" />
+    <img class="thread-avatar" src="${escHtml(avatar || letterAvatar(name))}" alt="" />
     <div class="thread-head-text">
       <span class="thread-name">${escHtml(name || "Joule User")}</span>
       <span class="thread-status" aria-live="polite"></span>
@@ -550,7 +550,7 @@ function openForwardPicker(messageId) {
             .map(
               c => `
         <div class="forward-picker-row" data-uid="${escHtml(c.otherUid)}">
-          <img src="${escHtml(c.otherAvatar || DEFAULT_AVATAR)}" alt="" />
+          <img src="${escHtml(c.otherAvatar || letterAvatar(c.otherName))}" alt="" />
           <span>${escHtml(c.otherName || "Joule User")}</span>
         </div>
       `

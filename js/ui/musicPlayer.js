@@ -191,6 +191,7 @@ mini.innerHTML = `
     <span class="mp-mini-text"><strong></strong><small></small></span>
   </button>
   <button type="button" class="mp-mini-play" aria-label="Play">${I.play}</button>
+  <button type="button" class="mp-mini-close" aria-label="Close music player" title="Close">${I.close}</button>
 `;
 
 const el = {
@@ -398,6 +399,15 @@ function pause() {
 function togglePlay() {
   if (audio.paused) play();
   else pause();
+}
+
+/* Stop the song and remove the floating mini-player. It comes back the next
+   time music is started (the top-bar / sidebar Music button, or the panel). */
+function dismiss() {
+  audio.pause();
+  audio.currentTime = 0;
+  started = false;
+  mini.classList.add("hidden");
 }
 
 function pickNext() {
@@ -695,6 +705,7 @@ el.vol.addEventListener("input", () => setVolume(Number(el.vol.value)));
 
 mini.addEventListener("click", e => {
   if (e.target.closest(".mp-mini-play")) togglePlay();
+  else if (e.target.closest(".mp-mini-close")) dismiss();
   else if (e.target.closest(".mp-mini-open")) openPanel();
 });
 

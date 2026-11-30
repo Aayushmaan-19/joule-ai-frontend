@@ -30,11 +30,6 @@ export function setListening(value) {
   state.voice.isListening = value;
 }
 
-export function setImageGenerationEnabled(value) {
-
-  state.tools.imageGenerationEnabled = value;
-}
-
 export function setBackendAwake(value) {
 
   state.backend.isAwake = value;

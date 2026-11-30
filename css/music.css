@@ -709,6 +709,37 @@ body.shinigami .mp-mini {
   height: 16px;
 }
 
+/* Close: stops the music and removes the pill. Deliberately quieter than play/pause. */
+.mp-mini-close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(244, 243, 248, 0.6);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+
+.mp-mini-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.mp-mini-close:active {
+  transform: scale(0.9);
+}
+
+.mp-mini-close svg {
+  width: 15px;
+  height: 15px;
+}
+
 /* ---------- sidebar "Music" row ---------- */
 
 .sb2-row .mp-eq {

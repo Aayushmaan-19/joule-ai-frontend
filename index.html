@@ -237,7 +237,7 @@
             <p>OR</p>
             <span></span>
           </div>
-          <button class="google-btn">Continue with Google</button>
+          <button type="button" class="google-btn"><svg class="google-g" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.99 23.99 0 0 0 0 24c0 3.77.9 7.35 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="google-label">Continue with Google</span></button>
 
           <p class="auth-legal">
             By continuing you agree to our
@@ -313,9 +313,19 @@
 
     <!-- PROFILE PANEL -->
     <div id="profileOverlay" class="modal-overlay hidden">
-      <div class="profile-panel pf" role="dialog" aria-modal="true" aria-labelledby="pfName">
+      <div class="profile-panel pf" role="dialog" aria-modal="true" aria-label="Settings">
         <button id="closeProfile" class="close-btn" type="button" aria-label="Close">×</button>
 
+      <nav class="st-nav" aria-label="Settings sections">
+        <h2 class="st-title" id="stTitle">Settings</h2>
+        <button type="button" class="st-nav-btn active" data-pane="profile" aria-current="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+        <button type="button" class="st-nav-btn" data-pane="preferences" aria-current="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Preferences</button>
+        <button type="button" class="st-nav-btn" data-pane="data" aria-current="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chats &amp; data</button>
+        <button type="button" class="st-nav-btn" data-pane="account" aria-current="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>Account</button>
+        <button type="button" class="st-nav-btn" data-pane="about" aria-current="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></svg>About</button>
+      </nav>
+        <div class="st-body" id="stBody">
+        <div class="st-pane active" data-pane="profile">
         <header class="pf-hero">
           <button type="button" class="pf-avatar" id="avatarUploadTile" aria-label="Upload your own photo">
             <img id="profilePreviewImg" src="Assets/Avatars/avatar1.png" alt="" />
@@ -334,6 +344,9 @@
         <section class="pf-section">
           <h3 class="pf-h">Avatar</h3>
           <div class="pf-avatars" id="avatarGrid" role="group" aria-label="Choose an avatar">
+            <button type="button" class="pf-avatar-opt" data-avatar="" aria-label="Use my initial" title="My initial" aria-pressed="false">
+              <img id="avatarLetterImg" src="" alt="" />
+            </button>
             <button type="button" class="pf-avatar-opt" data-avatar="Assets/Avatars/avatar1.png" aria-label="Avatar 1" aria-pressed="false">
               <img src="Assets/Avatars/avatar1.png" alt="" />
             </button>
@@ -400,6 +413,9 @@
           </div>
         </form>
 
+        </div>
+
+        <div class="st-pane" data-pane="preferences">
         <section class="pf-section">
           <h3 class="pf-h">Preferences</h3>
           <div class="pf-list" id="profileSettings">
@@ -416,12 +432,53 @@
               <span class="pf-row-label">Music</span>
               <svg class="pf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
+          </div>
+        </section>
+
+        </div>
+
+        <div class="st-pane" data-pane="data">
+        <section class="pf-section">
+          <h3 class="pf-h">Chats &amp; data</h3>
+          <div class="pf-list">
             <button type="button" class="pf-row" id="profileGalleryRow">
               <span class="pf-row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
               <span class="pf-row-label">Gallery</span>
               <svg class="pf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
+            <button type="button" class="pf-row" id="stClearChat">
+              <span class="pf-row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span>
+              <span class="pf-row-label">Clear this chat</span>
+              <svg class="pf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="button" class="pf-row" id="stWipeHistory">
+              <span class="pf-row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span>
+              <span class="pf-row-label">Delete all chat history</span>
+              <svg class="pf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
           </div>
+          <p class="pf-msg">Chat history is saved on this device only. Deleting it can't be undone.</p>
+        </section>
+        </div>
+
+        <div class="st-pane" data-pane="account">
+        <section class="pf-section">
+          <h3 class="pf-h">Sign-in</h3>
+          <div class="pf-list">
+            <div class="pf-row pf-row-static">
+              <span class="pf-row-label">Email</span>
+              <span class="st-val" id="stEmail"></span>
+            </div>
+            <div class="pf-row pf-row-static">
+              <span class="pf-row-label">Signed in with</span>
+              <span class="st-val" id="stMethod"></span>
+            </div>
+            <button type="button" class="pf-row" id="stResetPw">
+              <span class="pf-row-label">Change password</span>
+              <span class="st-val">Email me a link</span>
+            </button>
+          </div>
+          <p class="pf-msg" id="stResetMsg" role="status"></p>
         </section>
 
         <section class="pf-section hidden" id="pfUsage">
@@ -432,6 +489,21 @@
           </div>
         </section>
 
+        <button id="logoutBtn" class="pf-logout" type="button">Log out</button>
+
+        <section class="pf-section pf-danger">
+          <h3 class="pf-h">Danger zone</h3>
+          <div class="pf-danger-card">
+            <div class="pf-danger-text">
+              <strong>Delete account</strong>
+              <p>Permanently removes your profile, username, followers, requests and all of your conversations. This can't be undone.</p>
+            </div>
+            <button type="button" class="pf-danger-btn" id="deleteAccountBtn">Delete account</button>
+          </div>
+        </section>
+        </div>
+
+        <div class="st-pane" data-pane="about">
         <section class="pf-section">
           <h3 class="pf-h">About Joule</h3>
           <nav class="pf-list" aria-label="About and legal">
@@ -454,7 +526,33 @@
           </nav>
         </section>
 
-        <button id="logoutBtn" class="pf-logout" type="button">Log out</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELETE ACCOUNT CONFIRMATION -->
+    <div id="deleteAccountOverlay" class="modal-overlay hidden">
+      <div class="pf pf-dialog" role="alertdialog" aria-modal="true" aria-labelledby="daTitle" aria-describedby="daBody">
+        <h2 id="daTitle">Delete your account?</h2>
+        <p id="daBody">This permanently deletes your profile, username, followers, requests and every conversation you're in, for the other person too. Chats saved on this device are removed as well. This can't be undone.</p>
+
+        <div class="pf-field" id="daPasswordField">
+          <label for="daPassword">Your password</label>
+          <div class="pf-input"><input id="daPassword" type="password" autocomplete="current-password" /></div>
+        </div>
+        <p class="pf-msg hidden" id="daGoogleNote">You'll be asked to confirm with Google.</p>
+
+        <div class="pf-field">
+          <label for="daConfirm">Type <strong>DELETE</strong> to confirm</label>
+          <div class="pf-input"><input id="daConfirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" /></div>
+        </div>
+
+        <p class="pf-status pf-status-error hidden" id="daError" role="alert"></p>
+        <div class="pf-actions">
+          <button type="button" class="pf-ghost" id="daCancel">Cancel</button>
+          <button type="button" class="pf-danger-solid" id="daConfirmBtn" disabled>Delete forever</button>
+        </div>
       </div>
     </div>
 
@@ -481,6 +579,7 @@
           <img src="Assets/Icons/arrow-left.svg" class="icon" alt="" />
         </button>
         <h2 class="people-title" id="peopleTitle">Messages</h2>
+        <button type="button" id="peopleHomeBtn" class="people-home-btn" aria-label="Back to Joule" title="Back to Joule"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5H10v-5.5h4v5.5h4.5V10"/></svg></button>
         <button id="peopleCloseBtn" class="people-close-btn" aria-label="Close People">
           <img src="Assets/Icons/x.svg" class="icon" alt="" />
         </button>
@@ -584,6 +683,37 @@
             </div>
           </div>
 
+          <!-- Icon row lives in the same flex row as the auth buttons, so the two can never overlap. -->
+          <div class="controls" id="controls">
+            <button class="icon-btn" id="musicBtn" aria-label="Toggle Music">
+              <img
+                src="Assets/Icons/play.svg"
+                class="icon"
+                id="musicIcon"
+                alt=""
+              />
+              <span class="icon-btn-label">Music</span>
+            </button>
+            <button class="icon-btn" id="clearBtn" aria-label="Clear Chat">
+              <img src="Assets/Icons/trash.svg" class="icon" alt="" />
+              <span class="icon-btn-label">Clear Chat</span>
+            </button>
+            <button class="icon-btn" id="themeBtn" aria-label="Toggle Theme">
+              <img
+                src="Assets/Icons/sparkles.svg"
+                class="icon"
+                id="themeIcon"
+                alt=""
+              />
+              <span class="icon-btn-label">Theme</span>
+            </button>
+            <button class="icon-btn hidden" id="peopleOpenBtn" aria-label="People">
+              <img src="Assets/Icons/people.svg" class="icon" alt="" />
+              <span class="icon-btn-label">People</span>
+              <span class="people-nav-badge hidden" id="peopleNavBadge"></span>
+            </button>
+          </div>
+
           <nav class="navbar">
           <button id="openLogin" class="login-btn">Log in</button>
           <button id="openAuth" class="signup-btn">Sign Up</button>
@@ -609,36 +739,6 @@
         />
 
         <div class="signature">Owner : Aayushmaan</div>
-
-        <div class="controls" id="controls">
-          <button class="icon-btn" id="musicBtn" aria-label="Toggle Music">
-            <img
-              src="Assets/Icons/play.svg"
-              class="icon"
-              id="musicIcon"
-              alt=""
-            />
-            <span class="icon-btn-label">Music</span>
-          </button>
-          <button class="icon-btn" id="clearBtn" aria-label="Clear Chat">
-            <img src="Assets/Icons/trash.svg" class="icon" alt="" />
-            <span class="icon-btn-label">Clear Chat</span>
-          </button>
-          <button class="icon-btn" id="themeBtn" aria-label="Toggle Theme">
-            <img
-              src="Assets/Icons/sparkles.svg"
-              class="icon"
-              id="themeIcon"
-              alt=""
-            />
-            <span class="icon-btn-label">Theme</span>
-          </button>
-          <button class="icon-btn hidden" id="peopleOpenBtn" aria-label="People">
-            <img src="Assets/Icons/people.svg" class="icon" alt="" />
-            <span class="icon-btn-label">People</span>
-            <span class="people-nav-badge hidden" id="peopleNavBadge"></span>
-          </button>
-        </div>
 
         <div class="idle-hero" id="idleHero">
           <img class="idle-mark" src="Assets/logo/icon-512.png" alt="Joule" />
@@ -674,19 +774,6 @@
               <button
                 type="button"
                 class="tools-menu-item"
-                id="imageGenToggle"
-                role="menuitemcheckbox"
-                aria-checked="false"
-              >
-                <span class="tools-menu-item-icon">
-                  <img src="Assets/Icons/image.svg" alt="" />
-                </span>
-                <span class="tools-menu-item-label">Image Generation</span>
-              </button>
-
-              <button
-                type="button"
-                class="tools-menu-item"
                 id="galleryToolBtn"
                 role="menuitem"
               >
@@ -696,7 +783,7 @@
                 <span class="tools-menu-item-label">Gallery</span>
               </button>
 
-              <div class="tools-menu-hint">More features coming soon!</div>
+              <div class="tools-menu-hint">To make an image, just ask Joule to draw it.</div>
             </div>
           </div>
 

@@ -363,10 +363,30 @@ body.v2 .tools-menu-hint {
     color: var(--tx);
   }
 
-/* ---------- auth buttons (guests / unverified) ---------- */
-  body.v2 .navbar {
+/* ---------- top-right cluster (guests / unverified) ----------
+   The icon row and the auth buttons used to be three separately
+   position:fixed elements with hand-tuned offsets (right:130px, right:24px),
+   so adding a button broke the spacing. They are now ordinary children of
+   one fixed flex row, and spacing is just `gap`. */
+  body.v2 .topbar-mobile {
+    position: fixed;
     top: 10px;
     right: 24px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  body.v2 .topbar-mobile .navbar {
+    position: static;
+  }
+
+/* Log in used to exist on mobile only; guests on desktop now get both entry points. */
+  body.v2 .login-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
 /* The sidebar's profile card replaces the floating avatar button. */
@@ -782,16 +802,23 @@ body.v2 .sb2 .sidebar-item-active::before {
 /* Without the sidebar menu (guests, unverified), keep the quiet icon row. */
 @media (min-width: 769px) {
   body.v2:not(.verified) .controls {
-    position: fixed;
-    top: 10px;
-    right: 130px;
-    z-index: 1000;
+    position: static;
     display: flex;
     gap: 6px;
     margin: 0;
     padding: 0;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+
+  /* A hairline separates the quiet utilities from the call-to-action buttons. */
+  body.v2:not(.verified) .controls + .navbar::before {
+    content: "";
+    align-self: center;
+    width: 1px;
+    height: 20px;
+    margin-right: 2px;
+    background: var(--bd2);
   }
 
   body.v2:not(.verified) .controls .icon-btn {
@@ -812,6 +839,13 @@ body.v2 .sb2 .sidebar-item-active::before {
   }
 
   body.v2:not(.verified) .controls .icon-btn-label {
+    display: none;
+  }
+}
+
+/* Narrow desktop windows: keep the cluster clear of the centred music mini-player. */
+@media (min-width: 769px) and (max-width: 900px) {
+  body.v2 .login-btn {
     display: none;
   }
 }
@@ -852,12 +886,32 @@ body.v2 .sb2 .sidebar-item-active::before {
     color: var(--tx);
   }
 
+  /* top bar: [label ........ icon row  Log in  Sign Up]. The icon row is a
+     flex child of the bar (see index.html), so it can't collide with the
+     auth buttons the way the old fixed `right: 178px` offset did. */
+  body.v2 .topbar-mobile {
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  body.v2 .topbar-mobile .navbar {
+    margin-left: 0;
+    gap: 8px;
+  }
+
+  /* The label (and the history toggle that sits next to it, when shown) stay left;
+     whichever comes last absorbs the free space. */
+  body.v2 .topbar-mobile .sidebar-open-btn {
+    margin-right: auto;
+  }
+
+  body.v2 #app:has(.chat-container .message) .topbar-mobile:has(.sidebar-open-btn.hidden)::before {
+    margin-right: auto;
+  }
+
   /* icon row: only what the tabs don't already cover */
   body.v2 .controls {
-    position: fixed;
-    top: 10px;
-    right: 12px;
-    z-index: 1001;
+    position: static;
     display: flex;
     gap: 6px;
     margin: 0;
@@ -871,10 +925,6 @@ body.v2 .sb2 .sidebar-item-active::before {
   body.v2.verified .controls #peopleOpenBtn,
   body.v2.verified #app:not(:has(.chat-container .message)) .controls {
     display: none;
-  }
-
-  body.v2:not(.verified) .controls {
-    right: 178px;
   }
 
   body.v2 .controls .icon-btn {
@@ -892,6 +942,23 @@ body.v2 .sb2 .sidebar-item-active::before {
 
   body.v2 .controls .icon-btn-label {
     display: none;
+  }
+
+  /* Small phones: slimmer icons so icons + Log in + Sign Up fit at 320px, and in a
+     guest's open chat the "Joule AI" label gives way instead of the buttons. */
+  @media (max-width: 400px) {
+    body.v2 .controls {
+      gap: 4px;
+    }
+
+    body.v2 .controls .icon-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    body.v2:not(.verified) #app:has(.chat-container .message) .topbar-mobile::before {
+      display: none;
+    }
   }
 
   /* empty-chat screen */
@@ -1272,4 +1339,110 @@ body.v2 .idle-mark {
 
 body.v2 .idle-mark {
   pointer-events: auto;
+}
+
+/* =========================================================
+   Continue with Google — one button, three themes.
+   Replaces the old text-only pill: real "G" mark, 48px touch target,
+   hover / pressed / focus / loading / disabled states. Surfaces come
+   from the shared tokens, so Light, Dark and Shinigami follow.
+   (Dark and Shinigami use Google's own dark-button recipe: a near-black
+   fill, a visible grey hairline, off-white label — the multicolour "G"
+   keeps its brand colours on every theme.)
+========================================================= */
+body.v2 .auth-modal .google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--bd2);
+  border-radius: 14px;
+  background: var(--s2);
+  color: var(--tx);
+  font: 500 15px/1 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+body.v2 .auth-modal .google-btn:hover {
+  background: var(--hv);
+  border-color: var(--bd2);
+  transform: none;
+  box-shadow: none;
+}
+
+body.v2 .auth-modal .google-btn:active {
+  transform: scale(0.985);
+}
+
+body.v2 .auth-modal .google-btn:focus-visible {
+  outline: 2px solid var(--vi);
+  outline-offset: 2px;
+}
+
+body.v2 .auth-modal .google-btn .google-g {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+body.v2 .auth-modal .google-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+/* Loading: the G is swapped for a spinner so the button never changes width. */
+body.v2 .auth-modal .google-btn.is-loading .google-g {
+  visibility: hidden;
+  position: absolute;
+}
+
+body.v2 .auth-modal .google-btn.is-loading::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--bd2);
+  border-top-color: var(--tx);
+  border-radius: 50%;
+  animation: googleBtnSpin 0.7s linear infinite;
+}
+
+@keyframes googleBtnSpin {
+  to { transform: rotate(360deg); }
+}
+
+body.v2.dark .auth-modal .google-btn,
+body.v2.shinigami .auth-modal .google-btn {
+  background: #131314;
+  border-color: #8e918f;
+  color: #e3e3e3;
+}
+
+body.v2.dark .auth-modal .google-btn:hover,
+body.v2.shinigami .auth-modal .google-btn:hover {
+  background: #1f1f21;
+}
+
+body.v2.shinigami .auth-modal .google-btn {
+  border-color: rgba(229, 57, 53, 0.55);
+}
+
+body.v2.shinigami .auth-modal .google-btn:hover {
+  border-color: #e53935;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.v2 .auth-modal .google-btn.is-loading::before {
+    animation-duration: 1.6s;
+  }
 }

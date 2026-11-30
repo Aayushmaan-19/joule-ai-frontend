@@ -7,6 +7,7 @@ const tabBar = document.getElementById("mobileTabBar");
 const tabs = tabBar ? tabBar.querySelectorAll(".mobile-tab") : [];
 const peopleOpenBtn = document.getElementById("peopleOpenBtn");
 const peopleCloseBtn = document.getElementById("peopleCloseBtn");
+const peopleHomeBtn = document.getElementById("peopleHomeBtn");
 
 const lockOverlay = document.getElementById("mobileLockOverlay");
 const lockTitle = document.getElementById("mobileLockTitle");
@@ -63,6 +64,10 @@ if (tabBar) {
   tabs.forEach(tab => {
     tab.addEventListener("click", () => switchTab(tab.dataset.tab));
   });
+
+  // Messages hides the tab bar, so this is the way back. Going through
+  // switchTab keeps the (hidden) tab bar's active tab honest.
+  peopleHomeBtn.addEventListener("click", () => switchTab("chat"));
 
   lockCta.addEventListener("click", async () => {
     const need = firstUnmetRequirement(activeTab);

@@ -5,7 +5,7 @@ import { sendFollowRequest, cancelFollowRequest, unfollow } from "./socialApi.js
 import { openProfileFor } from "./profileView.js";
 import { getOptimistic, setOptimistic, clearAllOptimistic, onOptimisticChange } from "./optimisticFollow.js";
 
-const DEFAULT_AVATAR = "Assets/Avatars/avatar1.png";
+import { letterAvatar } from "../utils/avatar.js";
 
 const grid = document.getElementById("directoryGrid");
 const emptyEl = document.getElementById("directoryEmpty");
@@ -142,7 +142,7 @@ function cardHtml(user, staggerIndex = -1) {
   return `
     <div class="directory-card"${delay} data-uid="${escHtml(user.uid)}">
       <div class="directory-card-body">
-        <img class="directory-card-avatar" src="${escHtml(user.avatar || DEFAULT_AVATAR)}" alt="" />
+        <img class="directory-card-avatar" src="${escHtml(user.avatar || letterAvatar(user.displayName))}" alt="" />
         <div class="directory-card-name">${escHtml(user.displayName || "Joule User")}</div>
         <div class="directory-card-count">${user.followerCount || 0} followers</div>
       </div>

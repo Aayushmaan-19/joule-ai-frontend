@@ -105,6 +105,13 @@ body.v2 .people-close-btn {
   display: none;
 }
 
+/* Mobile "back to Joule". #app.people-open hides the whole app, tab bar
+   included, so without this there was no way out of Messages on a phone.
+   Desktop has the rail's home button instead. */
+body.v2 .people-home-btn {
+  display: none;
+}
+
 /* ---------- segmented tabs ---------- */
 body.v2 .people-tabs {
   gap: 3px;
@@ -1205,6 +1212,25 @@ body.v2 .people-detail-empty {
 @media (max-width: 768px) {
   body.v2 .people-topbar {
     padding: 20px 16px 12px 20px;
+  }
+
+  body.v2 .people-home-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: var(--so-ac);
+    color: var(--so-ink);
+    cursor: pointer;
+  }
+
+  body.v2 .people-home-btn:active {
+    transform: scale(0.92);
   }
 
   body.v2 .people-title {

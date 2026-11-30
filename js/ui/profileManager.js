@@ -17,19 +17,22 @@ import {
   logoutBtn,
   themeBtn,
   musicBtn,
-  galleryToolBtn
+  galleryToolBtn,
+  clearBtn
 } from "../utils/dom.js";
 
 import { auth } from "../auth/firebase.js";
 import { logout } from "../auth/logout.js";
 import { fetchProfile, updateProfile, uploadAvatarImage, setUsername } from "../auth/profileService.js";
+import { letterAvatar } from "../utils/avatar.js";
+import { showPane } from "./settingsPanes.js";
+import { renderAccountPane } from "./accountSettings.js";
 import { cropToSquare } from "../utils/imageCrop.js";
 import { setProfile } from "../config/actions.js";
 import { currentProfile } from "../config/selectors.js";
 import { isDarkMode } from "../config/selectors.js";
 import { navigate } from "./router.js";
 
-const DEFAULT_AVATAR = "Assets/Avatars/avatar1.png";
 
 // Same rule the backend enforces (Backend/Services/userIdentity.js).
 const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/;
@@ -53,16 +56,38 @@ const profileGalleryRow = $("profileGalleryRow");
 const USERNAME_HINT = pfUsernameMsg.textContent;
 
 /** What is stored on the server right now — the form is "dirty" when it differs. */
-let saved = { username: "", displayName: "", avatar: DEFAULT_AVATAR };
-let selectedAvatar = DEFAULT_AVATAR;
+/* avatar "" = no picture chosen: the initial-on-colour default (see utils/avatar.js). */
+let saved = { username: "", displayName: "", avatar: "" };
+let selectedAvatar = "";
 let statusTimer = null;
 
 function toSaved(profile) {
   return {
     username: profile?.username || "",
     displayName: profile?.displayName || "",
-    avatar: profile?.avatar || DEFAULT_AVATAR
+    avatar: profile?.avatar || ""
   };
+}
+
+/** The name the default avatar's letter comes from, most specific first. */
+function nameForAvatar() {
+  return (
+    profileName.value.trim() ||
+    saved.displayName ||
+    saved.username ||
+    auth.currentUser?.email?.split("@")[0] ||
+    ""
+  );
+}
+
+function shownAvatar(avatar) {
+  return avatar || letterAvatar(nameForAvatar());
+}
+
+/** Hero preview + the "initial" tile, which follows the name as it is typed. */
+function renderAvatarPreview() {
+  $("avatarLetterImg").src = letterAvatar(nameForAvatar());
+  profilePreviewImg.src = shownAvatar(selectedAvatar);
 }
 
 /* =========================
@@ -82,6 +107,8 @@ export async function openProfile() {
 
   hideStatus();
   renderUsage();
+  showPane("profile");
+  renderAccountPane();
 
   // Paint what login already loaded right away (empty after a logout), then
   // refresh from the server — never another person's leftovers.
@@ -179,7 +206,7 @@ function renderHero() {
 
   pfName.textContent = saved.displayName || saved.username || fallback;
   pfHandle.textContent = saved.username ? `@${saved.username}` : "No username yet";
-  profilePreviewImg.src = selectedAvatar;
+  renderAvatarPreview();
 }
 
 function resetForm() {
@@ -201,6 +228,7 @@ profileUsername.addEventListener("input", () => {
 
 profileName.addEventListener("input", () => {
   hideStatus();
+  renderAvatarPreview();
   refresh();
 });
 
@@ -242,6 +270,17 @@ profileMusicRow.addEventListener("click", () => {
 profileGalleryRow.addEventListener("click", () => {
   closeProfilePanel();
   galleryToolBtn.click();
+});
+
+/* Chats & data: the same controls the sidebar already has (its own confirmation included). */
+$("stClearChat").addEventListener("click", () => {
+  closeProfilePanel();
+  clearBtn.click();
+});
+
+$("stWipeHistory").addEventListener("click", () => {
+  closeProfilePanel();
+  $("sidebarClearAllBtn").click();
 });
 
 /* =========================
@@ -288,7 +327,7 @@ avatarGrid.addEventListener("click", e => {
   selectedAvatar = option.dataset.avatar;
 
   hideStatus();
-  profilePreviewImg.src = selectedAvatar;
+  renderAvatarPreview();
   highlightSelectedAvatar();
   refresh();
 });
@@ -346,7 +385,7 @@ avatarFileInput.addEventListener("change", async () => {
   } catch (err) {
     console.error("Avatar upload failed:", err);
     selectedAvatar = previousAvatar;
-    profilePreviewImg.src = previousAvatar;
+    profilePreviewImg.src = shownAvatar(previousAvatar);
     showUploadStatus(err.message || "Couldn't upload that photo.");
   } finally {
     avatarUploadSpinner.classList.add("hidden");
@@ -408,7 +447,7 @@ profileForm.addEventListener("submit", async e => {
     await updateProfile(user.uid, updated);
 
     saved = { ...saved, ...updated };
-    profileAvatar.src = saved.avatar;
+    profileAvatar.src = shownAvatar(saved.avatar);
 
     setProfile({
       ...(currentProfile() || {}),
@@ -443,7 +482,9 @@ logoutBtn.addEventListener("click", async () => {
 export async function syncProfileAvatar(uid) {
   const profile = await fetchProfile(uid);
 
-  profileAvatar.src = profile?.avatar || DEFAULT_AVATAR;
+  profileAvatar.src =
+    profile?.avatar ||
+    letterAvatar(profile?.displayName || profile?.username || auth.currentUser?.email?.split("@")[0]);
 
   setProfile(profile);
 }
