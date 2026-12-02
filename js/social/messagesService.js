@@ -28,7 +28,11 @@ export function subscribeMessages(conversationId, callback) {
           replyTo: data.replyTo || null,
           editedAt: data.editedAt?.toMillis?.() ?? null,
           deleted: !!data.deleted,
-          forwardedFrom: data.forwardedFrom || null
+          forwardedFrom: data.forwardedFrom || null,
+          // Name, size and kind only: the storage path stays on the server.
+          attachment: data.attachment
+            ? { name: data.attachment.name, size: data.attachment.size, kind: data.attachment.kind }
+            : null
         };
       })
     );

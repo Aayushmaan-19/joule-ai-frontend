@@ -1330,3 +1330,153 @@ body.v2 .people-detail-empty {
     animation: none;
   }
 }
+
+/* =========================================================
+   Chat files: attach button, photos, file chips, lightbox
+========================================================= */
+body.v2 .thread-attach-btn {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--bd2);
+  border-radius: 24px;
+  background: var(--s2);
+  color: var(--tx2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+body.v2 .thread-attach-btn:hover {
+  color: var(--tx);
+  background: var(--hv);
+}
+
+body.v2 .thread-attach-btn:focus-visible {
+  outline: 2px solid var(--so-vi);
+  outline-offset: 2px;
+}
+
+body.v2 .thread-attach-error {
+  margin: 0 24px;
+  padding: 8px 14px;
+  border: 1px solid var(--err);
+  border-radius: 12px;
+  color: var(--err);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* a photo fills its bubble: no inner padding, the bubble hugs the picture */
+body.v2 .thread-msg-bubble.thread-msg-media {
+  padding: 4px;
+}
+
+body.v2 .thread-att-img {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  min-height: 120px;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 14px;
+  cursor: zoom-in;
+}
+
+body.v2 .thread-att-skeleton {
+  height: 160px;
+  background: linear-gradient(100deg, rgba(128, 128, 128, 0.12) 30%, rgba(128, 128, 128, 0.24) 50%, rgba(128, 128, 128, 0.12) 70%);
+  background-size: 200% 100%;
+  animation: threadAttShimmer 1.2s linear infinite;
+  cursor: default;
+}
+
+@keyframes threadAttShimmer {
+  to { background-position: -200% 0; }
+}
+
+body.v2 .thread-msg-pending .thread-att-img {
+  opacity: 0.6;
+}
+
+body.v2 .thread-att-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 190px;
+  max-width: 280px;
+  padding: 2px 4px 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+body.v2 .thread-att-file:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+body.v2 .thread-att-badge {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.14);
+  font: 700 11px/1 "IBM Plex Sans", sans-serif;
+  letter-spacing: 0.04em;
+}
+
+body.v2 .thread-att-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+body.v2 .thread-att-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+body.v2 .thread-att-size {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 13000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.85);
+  cursor: zoom-out;
+}
+
+.photo-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  body.v2 .thread-attach-error {
+    margin: 0 16px;
+  }
+
+  body.v2 .thread-attach-btn {
+    width: 44px;
+    height: 44px;
+  }
+}

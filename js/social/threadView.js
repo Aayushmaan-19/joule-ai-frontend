@@ -6,6 +6,7 @@ import { conversationIdFor, subscribeConversations } from "./conversationsServic
 import { subscribeMessages, subscribeConversationMeta } from "./messagesService.js";
 import {
   sendMessage,
+  sendAttachment,
   editMessage,
   deleteMessage,
   reactToMessage,
@@ -14,6 +15,18 @@ import {
   pingTyping
 } from "./socialApi.js";
 import { navigate } from "../ui/router.js";
+import {
+  ACCEPT,
+  checkFile,
+  isImageName,
+  formatSize,
+  badgeFor,
+  previewOf,
+  cachedImageUrl,
+  forgetImageUrl,
+  loadImageUrl,
+  downloadFile
+} from "./attachments.js";
 
 import { letterAvatar } from "../utils/avatar.js";
 const QUICK_REACTIONS = ["❤️", "😂", "😮", "😢", "👍", "🔥"];
@@ -27,6 +40,9 @@ const sendBtn = document.getElementById("threadSendBtn");
 const replyBar = document.getElementById("threadReplyBar");
 const replyBarText = document.getElementById("threadReplyBarText");
 const replyBarCancel = document.getElementById("threadReplyBarCancel");
+const attachBtn = document.getElementById("threadAttachBtn");
+const fileInput = document.getElementById("threadFileInput");
+const attachError = document.getElementById("threadAttachError");
 
 let stopMessages = null;
 let stopMeta = null;
@@ -42,6 +58,9 @@ let editingMessageId = null;
 let activeMessageKey = null; // long-pressed / tapped message showing its action row on mobile
 let lastTypingPingAt = 0;
 let typingWatchdog = null;
+let typingShown = false;         // whether the last render showed the typing bubble
+let attachErrorTimer = null;
+const retriedImages = new Set(); // photos whose link already expired once and was re-requested
 
 sendBtn.addEventListener("click", handleSend);
 input.addEventListener("keydown", e => {
@@ -62,6 +81,27 @@ input.addEventListener("input", () => {
   }
 });
 replyBarCancel.addEventListener("click", cancelReply);
+
+/* ---------- files ---------- */
+
+fileInput.accept = ACCEPT;
+
+attachBtn.addEventListener("click", () => {
+  if (otherUid) fileInput.click();
+});
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  fileInput.value = ""; // so picking the same file again still fires "change"
+  if (file) handleFile(file);
+});
+
+function showAttachError(message) {
+  attachError.textContent = message;
+  attachError.classList.remove("hidden");
+  clearTimeout(attachErrorTimer);
+  attachErrorTimer = setTimeout(() => attachError.classList.add("hidden"), 5000);
+}
 
 const BACK_SVG =
   '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -100,7 +140,7 @@ function announceThreadChange() {
 export function openThread(uidToOpen, otherInfo = {}) {
   otherUid = uidToOpen;
   confirmed = [];
-  pending = [];
+  clearPending();
   renderedIds = new Set();
   meta = { lastRead: {}, typing: {} };
   replyingTo = null;
@@ -135,7 +175,10 @@ export function openThread(uidToOpen, otherInfo = {}) {
   stopMeta = subscribeConversationMeta(conversationId, handleMeta);
 
   if (typingWatchdog) clearInterval(typingWatchdog);
-  typingWatchdog = setInterval(render, 1500); // re-render to expire a stale typing indicator even with no new snapshot
+  // Expire a stale typing indicator even with no new snapshot — but only redraw when it changes.
+  typingWatchdog = setInterval(() => {
+    if (isOtherTyping() !== typingShown) render();
+  }, 1500);
 
   markConversationRead(conversationId).catch(() => {});
   setTimeout(() => input.focus(), 250);
@@ -154,7 +197,7 @@ export function closeThreadView() {
   otherUid = null;
   conversationId = null;
   confirmed = [];
-  pending = [];
+  clearPending();
   replyingTo = null;
   editingMessageId = null;
   input.value = "";
@@ -162,17 +205,35 @@ export function closeThreadView() {
   announceThreadChange();
 }
 
+/** Forgets every unsent/unconfirmed message, releasing the local previews of unsent photos. */
+function clearPending() {
+  pending.forEach(releasePreview);
+  pending = [];
+}
+
+function releasePreview(entry) {
+  if (entry.previewUrl) URL.revokeObjectURL(entry.previewUrl);
+}
+
 function handleConfirmedMessages(messages) {
   confirmed = messages;
 
-  // Drop any pending entry that's now confirmed (FIFO match by text,
-  // sent by me) so it doesn't render twice.
+  // Drop any pending entry that's now confirmed so it doesn't render twice.
+  // Files are matched by the id the server returned; text by FIFO match on the text.
+  const confirmedIds = new Set(messages.map(m => m.id));
+
   for (const msg of messages) {
     if (msg.senderUid !== auth.currentUser?.uid) continue;
 
-    const idx = pending.findIndex(p => !p.failed && p.text === msg.text);
+    const idx = pending.findIndex(p => !p.failed && !p.file && p.text === msg.text && !msg.attachment);
     if (idx !== -1) pending.splice(idx, 1);
   }
+
+  pending = pending.filter(p => {
+    const done = p.messageId && confirmedIds.has(p.messageId);
+    if (done) releasePreview(p);
+    return !done;
+  });
 
   render();
 
@@ -192,6 +253,7 @@ function isOtherTyping() {
 
 function render() {
   const myUid = auth.currentUser?.uid;
+  typingShown = isOtherTyping();
 
   const status = header.querySelector(".thread-status");
   if (status) status.textContent = isOtherTyping() ? "typing…" : "";
@@ -217,10 +279,24 @@ function render() {
 
   renderedIds = new Set(combined.map(m => m.key));
   wireBubbleEvents();
+  loadPhotoLinks();
 
   if (wasAtBottom) {
     requestAnimationFrame(() => {
       messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+  }
+}
+
+/** Asks for the link of every photo that doesn't have one yet; redraws once each arrives. */
+function loadPhotoLinks() {
+  const convo = conversationId;
+
+  for (const msg of confirmed) {
+    if (msg.attachment?.kind !== "image" || msg.deleted || cachedImageUrl(msg.id)) continue;
+
+    loadImageUrl(convo, msg.id).then(loaded => {
+      if (loaded && convo === conversationId) render();
     });
   }
 }
@@ -264,6 +340,7 @@ function bubbleHtml(msg, myUid, isRead) {
     `;
   }
 
+  const isFile = !!msg.attachment;
   const canModify = mine && !msg.isPending;
   const reactions = renderReactions(msg, myUid);
   const replyPreview = msg.replyTo
@@ -277,8 +354,8 @@ function bubbleHtml(msg, myUid, isRead) {
     <div class="thread-msg ${mine ? "thread-msg-mine" : "thread-msg-theirs"} ${isNew ? "thread-msg-new" : ""} ${msg.key === activeMessageKey ? "thread-msg-active" : ""}" data-key="${escHtml(msg.key)}" data-message-id="${escHtml(msg.id || "")}">
       ${forwardedTag}
       <div class="thread-msg-row">
-        <div class="thread-msg-bubble ${msg.isPending ? "thread-msg-pending" : ""} ${msg.failed ? "thread-msg-failed" : ""}">${replyPreview}${escHtml(msg.text)}</div>
-        ${!msg.isPending ? actionBarHtml(canModify) : ""}
+        <div class="thread-msg-bubble ${msg.attachment?.kind === "image" ? "thread-msg-media" : ""} ${msg.isPending ? "thread-msg-pending" : ""} ${msg.failed ? "thread-msg-failed" : ""}">${replyPreview}${isFile ? attachmentHtml(msg) : escHtml(msg.text)}</div>
+        ${!msg.isPending ? actionBarHtml(canModify, isFile, msg.attachment?.kind === "image" && !!cachedImageUrl(msg.id)) : ""}
       </div>
       ${reactions}
       <div class="thread-msg-time">${metaLine}</div>
@@ -286,13 +363,31 @@ function bubbleHtml(msg, myUid, isRead) {
   `;
 }
 
-function actionBarHtml(canModify) {
+/** A photo (or its placeholder) or a file chip. Pending uploads show the local copy / a disabled chip. */
+function attachmentHtml(msg) {
+  const a = msg.attachment;
+
+  if (a.kind === "image") {
+    const src = msg.isPending ? msg.previewUrl : cachedImageUrl(msg.id);
+
+    return src
+      ? `<img class="thread-att-img" src="${escHtml(src)}" alt="${escHtml(a.name)}" />`
+      : `<div class="thread-att-img thread-att-skeleton" role="img" aria-label="Loading photo"></div>`;
+  }
+
+  // One line on purpose: message bubbles use white-space: pre-wrap, so indentation and
+  // newlines in this template would render as blank lines inside the bubble.
+  return `<button class="thread-att-file" type="button" ${msg.isPending ? "disabled" : ""} aria-label="Download ${escHtml(a.name)}"><span class="thread-att-badge">${badgeFor(a.name)}</span><span class="thread-att-meta"><span class="thread-att-name">${escHtml(a.name)}</span><span class="thread-att-size">${formatSize(a.size)}</span></span></button>`;
+}
+
+function actionBarHtml(canModify, isFile = false, isPhoto = false) {
   return `
     <div class="thread-msg-actions">
+      ${isPhoto ? `<button class="thread-msg-action-btn thread-msg-view-btn" type="button" aria-label="View photo" title="View photo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>` : ""}
       <button class="thread-msg-action-btn thread-msg-react-btn" type="button" aria-label="React" title="React">${svgSmile()}</button>
       <button class="thread-msg-action-btn thread-msg-reply-btn" type="button" aria-label="Reply" title="Reply">${svgReply()}</button>
-      <button class="thread-msg-action-btn thread-msg-forward-btn" type="button" aria-label="Forward" title="Forward">${svgForward()}</button>
-      ${canModify ? `<button class="thread-msg-action-btn thread-msg-edit-btn" type="button" aria-label="Edit" title="Edit">${svgEdit()}</button>` : ""}
+      ${isFile ? "" : `<button class="thread-msg-action-btn thread-msg-forward-btn" type="button" aria-label="Forward" title="Forward">${svgForward()}</button>`}
+      ${canModify && !isFile ? `<button class="thread-msg-action-btn thread-msg-edit-btn" type="button" aria-label="Edit" title="Edit">${svgEdit()}</button>` : ""}
       ${canModify ? `<button class="thread-msg-action-btn thread-msg-delete-btn" type="button" aria-label="Delete" title="Delete"><img src="Assets/Icons/trash.svg" class="icon" alt="" style="width:14px;height:14px;" /></button>` : ""}
     </div>
   `;
@@ -358,6 +453,31 @@ function wireBubbleEvents() {
 
     wireSwipeToReply(el, messageId);
 
+    el.querySelector(".thread-att-file")?.addEventListener("click", ev => {
+      ev.stopPropagation();
+      downloadFile(conversationId, messageId).catch(err => showAttachError(err.message));
+    });
+
+    const photo = el.querySelector("img.thread-att-img");
+    // Mouse: a click opens the photo. Touch: a tap reveals the actions like any bubble
+    // (otherwise a photo would have no way to react, reply or delete) and "View" is one of them.
+    photo?.addEventListener("click", ev => {
+      if (window.matchMedia("(hover: none)").matches) return;
+      ev.stopPropagation();
+      openPhoto(photo.src, photo.alt);
+    });
+    el.querySelector(".thread-msg-view-btn")?.addEventListener("click", ev => {
+      ev.stopPropagation();
+      if (photo) openPhoto(photo.src, photo.alt);
+    });
+    // An expired link: ask for a fresh one, once per photo.
+    photo?.addEventListener("error", () => {
+      if (!messageId || retriedImages.has(messageId)) return;
+      retriedImages.add(messageId);
+      forgetImageUrl(messageId);
+      loadImageUrl(conversationId, messageId).then(loaded => loaded && render());
+    });
+
     const bubble = el.querySelector(".thread-msg-bubble");
     if (bubble && messageId) {
       el.querySelector(".thread-msg-react-btn")?.addEventListener("click", ev => {
@@ -366,7 +486,7 @@ function wireBubbleEvents() {
       });
       el.querySelector(".thread-msg-reply-btn")?.addEventListener("click", ev => {
         ev.stopPropagation();
-        startReply(messageId, bubble.textContent.trim());
+        startReply(messageId, previewOf(confirmed.find(m => m.id === messageId)));
       });
       el.querySelector(".thread-msg-forward-btn")?.addEventListener("click", ev => {
         ev.stopPropagation();
@@ -392,6 +512,27 @@ function wireBubbleEvents() {
       });
     });
   });
+}
+
+/** Full-size photo over the thread; a tap or Escape closes it. */
+function openPhoto(src, name) {
+  const overlay = document.createElement("div");
+  overlay.className = "photo-lightbox";
+  overlay.innerHTML = `<img src="${escHtml(src)}" alt="${escHtml(name)}" />`;
+
+  const close = () => {
+    overlay.remove();
+    document.removeEventListener("keydown", onKey, true);
+  };
+  const onKey = e => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    close();
+  };
+
+  overlay.addEventListener("click", close);
+  document.addEventListener("keydown", onKey, true);
+  document.body.appendChild(overlay);
 }
 
 /** Horizontal touch swipe past a small threshold triggers reply, with the bubble following the finger for feedback — the same one-way gesture WhatsApp uses, kept simple (no library) since it's just a threshold check on touch deltas. */
@@ -625,5 +766,68 @@ function retry(tempId) {
 
   entry.failed = false;
   render();
-  dispatchSend(tempId, otherUid, entry.text, null);
+
+  if (entry.file) dispatchAttachment(tempId, otherUid, entry.file, null);
+  else dispatchSend(tempId, otherUid, entry.text, null);
+}
+
+/* ---------- Send a file ---------- */
+
+function handleFile(file) {
+  if (!otherUid) return;
+
+  const problem = checkFile(file);
+  if (problem) {
+    showAttachError(problem);
+    return;
+  }
+
+  if (editingMessageId) cancelEdit();
+
+  const replyTo = replyingTo ? { ...replyingTo } : null;
+  cancelReply();
+
+  const isImage = isImageName(file.name);
+  const tempId = `tmp-${++tempCounter}`;
+
+  pending.push({
+    tempId,
+    text: "",
+    sentAt: Date.now(),
+    failed: false,
+    file,
+    previewUrl: isImage ? URL.createObjectURL(file) : null,
+    attachment: { name: file.name, size: file.size, kind: isImage ? "image" : "file" }
+  });
+  render();
+
+  dispatchAttachment(tempId, otherUid, file, replyTo);
+}
+
+async function dispatchAttachment(tempId, toUid, file, replyTo) {
+  try {
+    const { messageId } = await sendAttachment(toUid, file, replyTo);
+    attachError.classList.add("hidden"); // a retry that works clears the earlier failure
+
+    // The live listener normally confirms the message first or soon after; either order ends the pending entry.
+    const entry = pending.find(p => p.tempId === tempId);
+    if (!entry) return;
+
+    entry.messageId = messageId;
+
+    if (confirmed.some(m => m.id === messageId)) {
+      releasePreview(entry);
+      pending = pending.filter(p => p !== entry);
+      render();
+    }
+  } catch (err) {
+    const entry = pending.find(p => p.tempId === tempId);
+    if (entry) {
+      entry.failed = true;
+      render();
+    }
+
+    showAttachError(err.message);
+    console.error("Send file failed:", err.message);
+  }
 }

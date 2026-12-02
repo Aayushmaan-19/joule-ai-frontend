@@ -25,6 +25,7 @@ export const AUTH_API_URL = `${BACKEND_BASE_URL}/api/auth`;
 export const IMAGE_API_URL = `${BACKEND_BASE_URL}/api/image/generate`;
 export const SOCIAL_API_URL = `${BACKEND_BASE_URL}/api/social`;
 export const PROFILE_API_URL = `${BACKEND_BASE_URL}/api/profile`;
+export const FILES_API_URL = `${BACKEND_BASE_URL}/api/files`;
 export const GALLERY_API_URL = `${BACKEND_BASE_URL}/api/image/gallery`;
 
 export const SILENCE_THRESHOLD = 8;
