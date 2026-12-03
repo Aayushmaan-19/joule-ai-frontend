@@ -59,7 +59,7 @@ function renderGallery(images) {
   galleryGrid.innerHTML = images
     .map(
       img => `
-        <div class="gallery-item" data-image-id="${escHtml(img.id)}">
+        <div class="gallery-item" data-image-id="${escHtml(img.id)}" data-download-url="${escHtml(img.downloadUrl)}">
           <img class="gallery-item-img" src="${escHtml(img.url)}" alt="${escHtml(img.prompt || "")}" loading="lazy" />
           <div class="gallery-item-overlay">
             <p class="gallery-item-prompt">${escHtml(img.prompt || "")}</p>
@@ -78,22 +78,16 @@ function renderGallery(images) {
     .join("");
 }
 
-async function downloadImage(url, imageId) {
-  // A plain <a download> doesn't reliably force a download for a
-  // cross-origin Storage URL (browsers tend to just navigate to it
-  // instead), so the image is fetched and saved from a same-origin
-  // blob URL instead — same reasoning as the download button on
-  // freshly generated images in sendImage.js.
-  const response = await fetch(url);
-  const blob = await response.blob();
-  const extension = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
-
-  const blobUrl = URL.createObjectURL(blob);
+/**
+ * The backend sends a second link for every image that makes the browser save the file
+ * (Content-Disposition: attachment) under its proper name. An `<a download>` is ignored for
+ * a cross-origin URL, but a link that is itself a download works everywhere with no fetch.
+ */
+function downloadImage(downloadUrl) {
   const link = document.createElement("a");
-  link.href = blobUrl;
-  link.download = `joule-image-${imageId}.${extension}`;
+  link.href = downloadUrl;
+  link.rel = "noopener";
   link.click();
-  URL.revokeObjectURL(blobUrl);
 }
 
 async function deleteImage(imageId, itemEl) {
@@ -137,8 +131,7 @@ galleryGrid.addEventListener("click", e => {
   const imageId = item.dataset.imageId;
 
   if (e.target.closest(".gallery-download-btn")) {
-    const url = item.querySelector(".gallery-item-img").src;
-    downloadImage(url, imageId);
+    downloadImage(item.dataset.downloadUrl);
   } else if (e.target.closest(".gallery-delete-btn")) {
     deleteImage(imageId, item);
   }
